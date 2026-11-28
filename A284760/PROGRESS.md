@@ -21,13 +21,19 @@ the user opens them from the compare page).
 | R1.H3.R1.H3.R1.H2.R1 | split: H1 elementary / H2 Faulhaber / H3 core in Bernoulli form | reduction written | `oma/oeis-a284760.R1.H3.R1.H3.R1.H2.R1` |
 | …H2.R1.H1 | p ∣ n, p-1 ∤ n-3, p-1 ∣ n-5 ⇒ p² ∤ ∑_{i<p} i^(n-3) (doubling map + Fermat, mod p²) | proved | `oma/oeis-a284760.R1.H3.R1.H3.R1.H2.R1.H1` |
 | …H2.R1.H2 | no p ∣ n with p-1 ∣ n-3 or n-5: n⁴ ∣ S(n) ⇒ n² ∣ num(B_{n-3}) (Faulhaber, von Staudt–Clausen) | proved | `oma/oeis-a284760.R1.H3.R1.H3.R1.H2.R1.H2` |
-| …H2.R1.H3 | odd composite n as above ⇒ n² ∤ num(B_{n-3}) | OPEN core | — |
+| …H2.R1.H3 | odd composite n as above ⇒ n² ∤ num(B_{n-3}) | split further (next rows) | — |
+| …H2.R1.H3.R1 | Bernoulli-free (W2) form | reduction written | `oma/oeis-a284760.R1.H3.R1.H3.R1.H2.R1.H3.R1` |
+| …H3.R1.H1 | p ∣ n as in the core: p² ∣ num(B_{n-3}) ⇒ p³ ∣ ∑_{i<p} i^(n-3) | proved | `oma/oeis-a284760.R1.H3.R1.H3.R1.H2.R1.H3.R1.H1` |
+| …H3.R1.H2 | some prime factor p of n has p³ ∤ ∑_{i<p} i^(n-3) | OPEN core | — |
 | R1.H4.R1 | split H4 (n = p prime): p² ∤ ∑_{i<p} i^(p-3) vs p² ∣ it; p = 3 by decide | reduction written | `oma/oeis-a284760.R1.H4.R1` |
 | R1.H4.R1.H1 | non-Wolstenholme primes p ≥ 5 | proved | `oma/oeis-a284760.R1.H4.R1.H1` |
 | R1.H4.R1.H2 | Wolstenholme-type primes (p² ∣ ∑_{i<p} i^(p-3)) | split further (next rows) | — |
 | R1.H4.R1.H2.R1 | p = 5 by decide; H1 provable / H2 core in Bernoulli form | reduction written | `oma/oeis-a284760.R1.H4.R1.H2.R1` |
 | …H2.R1.H1 | p ≥ 7 prime, p² ∤ num(B_{p-3}) ⇒ p⁴ ∤ S(p) (Faulhaber, von Staudt–Clausen) | proved | `oma/oeis-a284760.R1.H4.R1.H2.R1.H1` |
-| …H2.R1.H2 | p ≥ 7 prime ⇒ p² ∤ num(B_{p-3}) | OPEN core | — |
+| …H2.R1.H2 | p ≥ 7 prime ⇒ p² ∤ num(B_{p-3}) | split further (next rows) | — |
+| …H2.R1.H2.R1 | Bernoulli-free form | reduction written | `oma/oeis-a284760.R1.H4.R1.H2.R1.H2.R1` |
+| …H2.R1.H1 | p ≥ 7: p² ∣ num(B_{p-3}) ⇒ p³ ∣ ∑_{i<p} i^(p-3) | proved | `oma/oeis-a284760.R1.H4.R1.H2.R1.H2.R1.H1` |
+| …H2.R1.H2 | p ≥ 7 prime ⇒ p³ ∤ ∑_{i=1}^{p-1} i^(p-3) | OPEN core | — |
 
 Submission order (each PR = one new file, rebased on upstream main): R1 → {R1.H1, R1.H2, R1.H3.R1}
 → {R1.H3.R1.H1, R1.H3.R1.H2, R1.H3.R1.H3.R1} → R1.H3.R1.H3.R1.H1, and in parallel
@@ -85,6 +91,17 @@ For n in the open cores and p^k ∥ n, v_p(S(n)) = 2k + v_p(B_{n-3}), and by Kum
 depends only on the irregular pair (p, l), l = (n-3) mod (p-1): it holds iff Kellner's second digit
 s2(p, l) ≡ l + 3 (mod p) ("W2"; Wolstenholme case l = p-3, s2 = 0). Below 65536 the only W2 pair is
 (6263, 3286); all tested core n (16843, 16843², 59·1559·4451) have v_p(S(n)) = 2k + 1 at every p.
+
+## Formalization of the computations (06:00 UTC)
+
+Formalized (checker-accepted): the W2 reformulation of both cores (rows above), via the lemma
+p² ∣ num(B_m) ⇒ p³ ∣ ∑_{i<p} i^m (Faulhaber + von Staudt–Clausen mod p³).
+Not formalized:
+* "p³ ∣ ∑_{i<p} i^(n-3) depends only on (p, (n-3) mod (p-1))" — a Kummer-type congruence, not in
+  Mathlib; an elementary proof (second-order version of the doubling-map argument with a
+  multiplier a, a^m ≢ 1 mod p) is possible, est. several hours.
+* The searches (irregular pairs to 65536, W2 list, core n to 10⁹, the valuations of S(n)):
+  ~10¹¹ modular operations; `native_decide` is not allowed and the kernel cannot do this.
 
 ## Stopping point (04:45 UTC)
 
