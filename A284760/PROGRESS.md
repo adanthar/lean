@@ -1,0 +1,54 @@
+# A284760 — progress log and plan (autonomous overnight work)
+
+Problem: `oeis-a284760` on lefttosolve.com — for all n > 1, `n^4 ∤ S(n) = ∑_{i=1}^{n-1} i^(n-2)`
+(Mestrović, arXiv:1211.4570, Conjecture 2.11). Upstream repo: GuillaumeBAUD-coder/open-math-agents;
+fork: adanthar/open-math-agents (push branches there; this session cannot open PRs upstream —
+the user opens them from the compare page).
+
+## State (all checker-accepted locally, axioms propext/Classical.choice/Quot.sound)
+
+| Piece | Statement | Status | Branch on adanthar/open-math-agents |
+|---|---|---|---|
+| R1 | split by shape of n (H1..H4) | PR #17740 open upstream | `oma/oeis-a284760.R1` |
+| R1.H1 | n ≡ 2 mod 4 | proved | `oma/oeis-a284760.R1.H1` |
+| R1.H2 | 4 ∣ n | proved | `oma/oeis-a284760.R1.H2` |
+| R1.H3.R1 | split H3 (odd composite) by p-1 ∣ n-3 | reduction written | `oma/oeis-a284760.R1.H3.R1` |
+| R1.H3.R1.H1 | p ∥ n, p-1 ∣ n-3 | proved | `oma/oeis-a284760.R1.H3.R1.H1` |
+| R1.H3.R1.H2 | p² ∣ n, p-1 ∣ n-3 | proved | `oma/oeis-a284760.R1.H3.R1.H2` |
+| R1.H3.R1.H3.R1 | split H3.3 by whether some p ∣ n has p² ∤ ∑_{i<p} i^(n-3) | reduction written | `oma/oeis-a284760.R1.H3.R1.H3.R1` |
+| R1.H3.R1.H3.R1.H1 | some p ∣ n, p-1 ∤ n-3, p² ∤ ∑_{i<p} i^(n-3) | proved (also covers n prime, non-Wolstenholme) | `oma/oeis-a284760.R1.H3.R1.H3.R1.H1` |
+| R1.H3.R1.H3.R1.H2 | every p ∣ n has p² ∣ ∑_{i<p} i^(n-3) | OPEN core | — |
+| R1.H4 | n odd prime | OPEN; plan: split into non-Wolstenholme (provable via H3.3.1 lemma) + Wolstenholme core | — |
+
+Submission order (each PR = one new file, rebased on upstream main): R1 → {R1.H1, R1.H2, R1.H3.R1}
+→ {R1.H3.R1.H1, R1.H3.R1.H2, R1.H3.R1.H3.R1} → R1.H3.R1.H3.R1.H1. Branches currently stack on each
+other; rebase each onto upstream main after its parent merges so that it adds exactly one file.
+
+## Key facts used
+
+* Pairing (odd n): `2S ≡ e n V (mod n³)`, e = n-2, V = ∑ i^(n-3) (second-order binomial).
+* Lifting: for odd prime p, `∑_{i<p^(j+1)} i^m ≡ p ∑_{i<p^j} i^m (mod p^(j+2))` (m even, j ≥ 1, p ≥ 5);
+  if p-1 ∣ m: `∑_{i<p^(j+1)} i^m ≡ -p^j (mod p^(j+1))`.
+* Kummer: for p-1 ∤ m, `∑_{i<p} i^m ≡ p B_m (mod p²)`; prime n=p: `S ≡ (p-2)p²/2 · B_{p-3} (mod p⁴)`.
+* Data: no n ≤ 20000 falls in the H3.3 core; the predicted valuations hold exactly.
+
+## Plan for the night (in order)
+
+1. H4 split (reduction of step `oeis-a284760.R1.H4`, file `reductions/oeis-a284760.R1.H4.R1.lean`):
+   H1: p prime ≥ 5, p² ∤ ∑_{i<p} i^(p-3) (non-Wolstenholme) — proof = H3.3.1 lemma with n = p;
+   H2: p prime ≥ 5, p² ∣ ∑_{i<p} i^(p-3) (Wolstenholme core, open). p = 3 by decide.
+2. Literature skim on Wolstenholme primes / p² ∣ B_{p-3} and on irregular pairs of order 2,
+   then try to shrink the open cores further (e.g. using v_p(∑_{i<p} i^m) ≤ k for some p^k ∥ n).
+3. Push every checker-accepted file to its own branch; update this file after each step.
+
+## Rebuilding the Lean setup in a fresh container
+
+```
+curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+sh /tmp/elan-init.sh -y --default-toolchain none && source ~/.elan/env
+mkdir -p /home/user/fc && cd /home/user/fc && git init -q && git remote add origin https://github.com/google-deepmind/formal-conjectures
+git fetch -q --depth 1 origin 9097e2f90e66d2f6244209cb1c07f7120d17ec53 && git checkout -q FETCH_HEAD
+lake exe cache get        # ~10 min
+# clone fork (attached repo) to /home/user/open-math-agents, fetch the oma/* branches, then:
+cd /home/user/open-math-agents && OMA_FC=/home/user/fc tools/check.sh <file> .oma/verdict.json
+```
