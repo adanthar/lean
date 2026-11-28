@@ -79,6 +79,13 @@ other; rebase each onto upstream main after its parent merges so that it adds ex
    then try to shrink the open cores further (e.g. using v_p(∑_{i<p} i^m) ≤ k for some p^k ∥ n).
 4. Push every checker-accepted file to its own branch; update this file after each step.
 
+## Wolstenholme-type computations (05:30 UTC, see `compute/README.md`)
+
+For n in the open cores and p^k ∥ n, v_p(S(n)) = 2k + v_p(B_{n-3}), and by Kummer v_p(B_{n-3}) ≥ 2
+depends only on the irregular pair (p, l), l = (n-3) mod (p-1): it holds iff Kellner's second digit
+s2(p, l) ≡ l + 3 (mod p) ("W2"; Wolstenholme case l = p-3, s2 = 0). Below 65536 the only W2 pair is
+(6263, 3286); all tested core n (16843, 16843², 59·1559·4451) have v_p(S(n)) = 2k + 1 at every p.
+
 ## Stopping point (04:45 UTC)
 
 Both open cores are now stated as Bernoulli-number conditions, with every reduction step proved:
