@@ -56,6 +56,13 @@ other; rebase each onto upstream main after its parent merges so that it adds ex
   So the H4 core (p² ∤ B_{p-3}) is not literally McIntosh's conjecture; it is the order-2 analogue
   of "(p, p-3) is an irregular pair". No proof or counterexample known; the expected number of
   such p is finite (heuristic ∑ 1/p²).
+* H4 core verified for p < 10⁹: p² ∣ num(B_{p-3}) needs p ∣ B_{p-3} (Wolstenholme); the only such
+  p < 10⁹ are 16843 and 2124679 (McIntosh–Roettger 2007), and for both v_p(S(p)) = 3, i.e.
+  v_p(B_{p-3}) = 1 (computed here, 04:20 UTC).
+* Kellner, Math. Comp. 76 (2007), arXiv:math/0409223, §2: an irregular pair (p, l) with p-adic
+  digit s₂ = 0 is exactly p² ∣ B_l/l with l ≤ p-3 ("irregular pair of order 2" with small index).
+  Remark 8.3: Johnson computed order-2 pairs for p < 8000. The cores are instances of this
+  (l ≡ n-3 mod p-1); no general result is known.
 
 ## Plan for the night (in order)
 
@@ -71,6 +78,17 @@ other; rebase each onto upstream main after its parent merges so that it adds ex
 3b. Literature skim on Wolstenholme primes / p² ∣ B_{p-3} and on irregular pairs of order 2,
    then try to shrink the open cores further (e.g. using v_p(∑_{i<p} i^m) ≤ k for some p^k ∥ n).
 4. Push every checker-accepted file to its own branch; update this file after each step.
+
+## Stopping point (04:45 UTC)
+
+Both open cores are now stated as Bernoulli-number conditions, with every reduction step proved:
+* primes p ≥ 7: p² ∤ num(B_{p-3})  (step `oeis-a284760.R1.H4.R1.H2.R1.H2`);
+* odd composite n, every p ∣ n with p-1 ∤ n-3 and p² ∣ ∑_{i<p} i^(n-3): n² ∤ num(B_{n-3})
+  (step `oeis-a284760.R1.H3.R1.H3.R1.H2.R1.H3`).
+Both are open (order-2 irregularity of Bernoulli numbers). Possible further shrinking, not done:
+add "every prime factor of n is ≥ 37" (p ≤ 31 regular, checkable by `decide` over residues of
+n-3 mod p(p-1)); it does not change the open nature of the core. The overnight scheduled task was
+disabled here since nothing feasible remained.
 
 ## Rebuilding the Lean setup in a fresh container
 
