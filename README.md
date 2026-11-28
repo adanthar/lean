@@ -29,3 +29,18 @@ To re-run, from a clone of open-math-agents after `tools/oma.sh setup`:
 
     cp <this repo>/proofs/oeis-a000332.lean proofs/
     tools/check.sh proofs/oeis-a000332.lean
+
+## OEIS A228947: σ(n) = n + φ(n) (partial results)
+
+[`A228947/Iannucci.lean`](A228947/Iannucci.lean) formalizes results from D. E. Iannucci,
+[*On the Equation σ(n) = n + φ(n)*](https://cs.uwaterloo.ca/journals/JIS/VOL20/Iannucci/ian5.html),
+J. Integer Seq. 20 (2017), Article 17.6.2. The conjecture that `n = 2` is the only solution is open;
+these are necessary conditions on any other solution.
+
+- `Iannucci.sigma_div_lt_goldenRatio_lt` (Theorem 1): a solution satisfies `σ(n)/n < α < n/φ(n)`,
+  `α` the golden ratio.
+- `Iannucci.odd_isSquare_of_sigma_eq` (Theorem 2): a solution `n > 2` is an odd perfect square.
+- `Iannucci.a228947_eq_zero`: the same, stated for `a(n) = σ(n) - φ(n) - n`.
+
+Checked with `lake env lean A228947/Iannucci.lean` inside a project on Lean `v4.33.1` /
+Mathlib `v4.33.1`; the theorems depend only on `propext`, `Classical.choice`, `Quot.sound`.
