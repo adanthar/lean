@@ -41,6 +41,15 @@ these are necessary conditions on any other solution.
   `α` the golden ratio.
 - `Iannucci.odd_isSquare_of_sigma_eq` (Theorem 2): a solution `n > 2` is an odd perfect square.
 - `Iannucci.a228947_eq_zero`: the same, stated for `a(n) = σ(n) - φ(n) - n`.
+- `Iannucci.three_le_card_primeFactors` (Theorem 4): a solution `n > 2` has at least three distinct
+  prime factors.
+
+Note on Theorem 4: the paper's argument for the case `m = 3^a 13^b` reads "thus `3 | σ(11^{2b})`,
+which is impossible since `e₃(11) = 2`", apparently copied from the case `m = 3^a 11^b`. For `13`
+it does not apply (`13 ≡ 1 mod 3`, so `3 | σ(13^{2b})` whenever `3 | 2b + 1`). The case is still
+impossible: here `3^{2a+1} | σ(13^{2b})`, so by lifting the exponent `3^{2a+1} | 2b + 1`, while
+`13^{2b-1} | σ(3^{2a}) < 3^{2a+1}/2`; together `2·13^{2b-1} < 2b + 1`, a contradiction. The Lean
+proof (`not_solution_three_thirteen`) follows this route.
 
 Checked with `lake env lean A228947/Iannucci.lean` inside a project on Lean `v4.33.1` /
 Mathlib `v4.33.1`; the theorems depend only on `propext`, `Classical.choice`, `Quot.sound`.

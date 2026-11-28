@@ -3,6 +3,7 @@ import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Data.Nat.Totient
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Nat.Factorization.Induction
+import Mathlib.NumberTheory.Multiplicity
 import Mathlib.Tactic
 
 /-!
@@ -221,5 +222,307 @@ theorem sigma_div_lt_goldenRatio_lt {n : ℕ} (hn : 0 < n) (h : σ 1 n = n + Nat
     nlinarith
   · rw [lt_div_iff₀ htR]
     exact hgt
+
+/-! ### Theorem 4: a solution `n > 2` has at least three distinct prime factors -/
+
+/-- `1.618 < α < 1.619`. -/
+lemma goldenRatio_bounds :
+    (1618 / 1000 : ℝ) < Real.goldenRatio ∧ Real.goldenRatio < 1619 / 1000 := by
+  have hs := Real.sq_sqrt (show (0 : ℝ) ≤ 5 by norm_num)
+  have hpos := Real.sqrt_nonneg 5
+  constructor
+  · show (1618 / 1000 : ℝ) < (1 + √5) / 2
+    nlinarith
+  · show (1 + √5) / 2 < (1619 / 1000 : ℝ)
+    nlinarith
+
+/-- Integer form of Theorem 1 for a solution: `1618 φ(n) < 1000 n` and `1000 σ(n) < 1619 n`. -/
+lemma solution_bounds {n : ℕ} (hn : 0 < n) (h : σ 1 n = n + Nat.totient n) :
+    1618 * Nat.totient n < 1000 * n ∧ 1000 * σ 1 n < 1619 * n := by
+  obtain ⟨h1, h2⟩ := sigma_div_lt_goldenRatio_lt hn h
+  obtain ⟨g1, g2⟩ := goldenRatio_bounds
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have htR : (0 : ℝ) < Nat.totient n := by exact_mod_cast Nat.totient_pos.2 hn
+  constructor
+  · have h3 : (1618 / 1000 : ℝ) < n / Nat.totient n := g1.trans h2
+    rw [lt_div_iff₀ htR] at h3
+    have h4 : (1618 : ℝ) * Nat.totient n < 1000 * n := by linarith
+    exact_mod_cast h4
+  · have h3 : (σ 1 n : ℝ) / n < 1619 / 1000 := h1.trans g2
+    rw [div_lt_iff₀ hnR] at h3
+    have h4 : (1000 : ℝ) * σ 1 n < 1619 * n := by linarith
+    exact_mod_cast h4
+
+/-- `σ(p^i) (p - 1) = p^(i+1) - 1`, in `ℤ`. -/
+lemma sigma_prime_pow_mul {p : ℕ} (hp : p.Prime) (i : ℕ) :
+    ((σ 1 (p ^ i) : ℕ) : ℤ) * ((p : ℤ) - 1) = (p : ℤ) ^ (i + 1) - 1 := by
+  rw [sigma_one_apply_prime_pow hp]
+  push_cast
+  exact geom_sum_mul _ _
+
+/-- `(p - 1) σ(p^i) < p^(i+1)`. -/
+lemma sigma_prime_pow_lt {p : ℕ} (hp : p.Prime) (i : ℕ) :
+    (p - 1) * σ 1 (p ^ i) < p ^ (i + 1) := by
+  have h := sigma_prime_pow_mul hp i
+  have hp1 : 1 ≤ p := hp.one_lt.le
+  zify [hp1]
+  linarith
+
+/-- `(p² + p + 1) p^i ≤ p² σ(p^i)` for `i ≥ 2`, i.e. `σ(p^i)/p^i ≥ σ(p²)/p²`. -/
+lemma sigma_prime_pow_ge {p : ℕ} (hp : p.Prime) {i : ℕ} (hi : 2 ≤ i) :
+    (p ^ 2 + p + 1) * p ^ i ≤ p ^ 2 * σ 1 (p ^ i) := by
+  have h := sigma_prime_pow_mul hp i
+  have hp2 : (2 : ℤ) ≤ p := by exact_mod_cast hp.two_le
+  obtain ⟨k, rfl⟩ : ∃ k, i = k + 2 := ⟨i - 2, by omega⟩
+  have hpk : (1 : ℤ) ≤ (p : ℤ) ^ k := one_le_pow₀ (by linarith)
+  have hsq : (p : ℤ) ^ 2 ≤ (p : ℤ) ^ (k + 2) := by
+    rw [pow_add]
+    nlinarith [mul_le_mul_of_nonneg_right hpk (sq_nonneg (p : ℤ))]
+  zify
+  have key : ((p : ℤ) - 1) * (((p : ℤ) ^ 2 + p + 1) * (p : ℤ) ^ (k + 2)) ≤
+      ((p : ℤ) - 1) * ((p : ℤ) ^ 2 * ((σ 1 (p ^ (k + 2)) : ℕ) : ℤ)) := by
+    have e1 : ((p : ℤ) - 1) * (((p : ℤ) ^ 2 + p + 1) * (p : ℤ) ^ (k + 2)) =
+        (p : ℤ) ^ (k + 5) - (p : ℤ) ^ (k + 2) := by ring
+    have e2 : ((p : ℤ) - 1) * ((p : ℤ) ^ 2 * ((σ 1 (p ^ (k + 2)) : ℕ) : ℤ)) =
+        (p : ℤ) ^ (k + 5) - (p : ℤ) ^ 2 := by
+      rw [show ((p : ℤ) - 1) * ((p : ℤ) ^ 2 * ((σ 1 (p ^ (k + 2)) : ℕ) : ℤ)) =
+          (p : ℤ) ^ 2 * (((σ 1 (p ^ (k + 2)) : ℕ) : ℤ) * ((p : ℤ) - 1)) by ring, h]
+      ring
+    rw [e1, e2]
+    linarith
+  exact le_of_mul_le_mul_left key (by linarith)
+
+/-- `p ∤ σ(p^i)`, since `σ(p^i) ≡ 1 (mod p)`. -/
+lemma not_dvd_sigma_prime_pow {p : ℕ} (hp : p.Prime) (i : ℕ) : ¬ p ∣ σ 1 (p ^ i) := by
+  rw [sigma_one_apply_prime_pow hp, Finset.sum_range_succ', pow_zero]
+  intro h
+  have hd : p ∣ ∑ k ∈ Finset.range i, p ^ (k + 1) :=
+    Finset.dvd_sum fun k _ => dvd_pow_self p (Nat.succ_ne_zero k)
+  exact hp.not_dvd_one ((Nat.dvd_add_right hd).1 h)
+
+/-- If `q ∣ σ(p^i)` then `p^(i+1) ≡ 1 (mod q)`. -/
+lemma pow_succ_eq_one_of_dvd_sigma {p q : ℕ} (hp : p.Prime) {i : ℕ} (h : q ∣ σ 1 (p ^ i)) :
+    (p : ZMod q) ^ (i + 1) = 1 := by
+  have e := sigma_prime_pow_mul hp i
+  have hq : (q : ℤ) ∣ (p : ℤ) ^ (i + 1) - 1 := by
+    rw [← e]
+    exact Dvd.dvd.mul_right (Int.natCast_dvd_natCast.2 h) _
+  have h0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ q).2 hq
+  push_cast at h0
+  exact sub_eq_zero.1 h0
+
+/-- If `p` has no odd power `p^d ≡ 1 (mod q)` with `d ∣ q - 1`, then `q ∤ σ(p^i)` for even `i`
+(the order of `p` modulo `q` is even, while `i + 1` is odd). -/
+lemma not_dvd_sigma_of_odd_divisors {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hpq : (p : ZMod q) ≠ 0)
+    (hodd : ∀ d ∈ (q - 1).divisors, Odd d → (p : ZMod q) ^ d ≠ 1) {i : ℕ} (hi : Even i) :
+    ¬ q ∣ σ 1 (p ^ i) := by
+  intro h
+  have := Fact.mk hq
+  have h1 := pow_succ_eq_one_of_dvd_sigma hp h
+  have h2 : (p : ZMod q) ^ (q - 1) = 1 := ZMod.pow_card_sub_one_eq_one hpq
+  have hg := pow_gcd_eq_one.2 ⟨h1, h2⟩
+  refine hodd _ ?_ ?_ hg
+  · exact Nat.mem_divisors.2 ⟨Nat.gcd_dvd_right _ _, by have := hq.two_le; omega⟩
+  · exact (hi.add_one).of_dvd_nat (Nat.gcd_dvd_left _ _)
+
+/-- A number with exactly two prime factors is `p^i q^j` with `p < q`. -/
+lemma eq_pow_mul_pow_of_card_two {n : ℕ} (hn : n ≠ 0) (h : n.primeFactors.card = 2) :
+    ∃ p q i j, p.Prime ∧ q.Prime ∧ p < q ∧ 0 < i ∧ 0 < j ∧ n = p ^ i * q ^ j := by
+  obtain ⟨x, y, hxy, hs⟩ := Finset.card_eq_two.1 h
+  have key := Nat.prod_primeFactors_pow_factorization hn
+  rw [hs, Finset.prod_pair hxy] at key
+  have hx : x ∈ n.primeFactors := by rw [hs]; simp
+  have hy : y ∈ n.primeFactors := by rw [hs]; simp
+  have hxp := Nat.prime_of_mem_primeFactors hx
+  have hyp := Nat.prime_of_mem_primeFactors hy
+  have hxi := hxp.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hx)
+  have hyj := hyp.factorization_pos_of_dvd hn (Nat.dvd_of_mem_primeFactors hy)
+  rcases lt_or_gt_of_ne hxy with hlt | hlt
+  · exact ⟨x, y, _, _, hxp, hyp, hlt, hxi, hyj, key⟩
+  · exact ⟨y, x, _, _, hyp, hxp, hlt, hyj, hxi, key.trans (mul_comm _ _)⟩
+
+/-- In a square `p^i q^j` (`p ≠ q` primes) both exponents are even. -/
+lemma even_exponents_of_isSquare {p q i j : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (h : IsSquare (p ^ i * q ^ j)) : Even i ∧ Even j := by
+  obtain ⟨r, hr⟩ := h
+  have hr0 : r ≠ 0 := by
+    rintro rfl
+    simp at hr
+    rcases hr with ⟨rfl, -⟩ | ⟨rfl, -⟩
+    · exact hp.ne_zero rfl
+    · exact hq.ne_zero rfl
+  have hf : ∀ t, (p ^ i * q ^ j).factorization t = r.factorization t + r.factorization t := by
+    intro t
+    rw [hr, Nat.factorization_mul hr0 hr0]
+    rfl
+  have hfp := hf p
+  have hfq := hf q
+  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) (pow_ne_zero _ hq.ne_zero),
+    Nat.factorization_pow, Nat.factorization_pow, hp.factorization, hq.factorization] at hfp hfq
+  simp [hpq, hpq.symm] at hfp hfq
+  exact ⟨⟨_, hfp⟩, ⟨_, hfq⟩⟩
+
+/-- `b + 1 ≤ 13^b`. -/
+lemma succ_le_thirteen_pow (b : ℕ) : b + 1 ≤ 13 ^ b := by
+  induction b with
+  | zero => simp
+  | succ k ih => rw [pow_succ]; omega
+
+/-- The case `n = 3^i 11^j`: then `53 ∣ σ(3^i) σ(11^j)`, impossible since the orders of `3` and
+`11` modulo `53` are even. -/
+lemma not_solution_three_eleven {a b : ℕ} (ha : Even (a + 1)) (hb : Even (b + 1))
+    (h : σ 1 (3 ^ (a + 1)) * σ 1 (11 ^ (b + 1)) =
+      3 ^ (a + 1) * 11 ^ (b + 1) + 3 ^ a * (3 - 1) * (11 ^ b * (11 - 1))) : False := by
+  have h53 : 53 ∣ σ 1 (3 ^ (a + 1)) * σ 1 (11 ^ (b + 1)) := by
+    rw [h]
+    exact ⟨3 ^ a * 11 ^ b, by ring⟩
+  have hp53 : Nat.Prime 53 := by norm_num
+  rcases hp53.dvd_mul.1 h53 with h3 | h11
+  · refine not_dvd_sigma_of_odd_divisors Nat.prime_three hp53 (by decide) ?_ ha h3
+    decide
+  · refine not_dvd_sigma_of_odd_divisors (by norm_num) hp53 (by decide) ?_ hb h11
+    decide
+
+/-- The case `n = 3^i 13^j`: then `σ(3^i) σ(13^j) = 7 · 3^(i+1) · 13^(j-1)`. Since `3 ∤ σ(3^i)`,
+`3^(i+1) ∣ σ(13^j)`, so by lifting the exponent `3^(i+1) ∣ j + 1`; since `13 ∤ σ(13^j)`,
+`13^(j-1) ∣ σ(3^i) < 3^(i+1)/2`. Together `2 · 13^(j-1) < j + 1`, impossible. -/
+lemma not_solution_three_thirteen {a b : ℕ}
+    (h : σ 1 (3 ^ (a + 1)) * σ 1 (13 ^ (b + 1)) =
+      3 ^ (a + 1) * 13 ^ (b + 1) + 3 ^ a * (3 - 1) * (13 ^ b * (13 - 1))) : False := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  set X := σ 1 (3 ^ (a + 1)) with hX
+  set Y := σ 1 (13 ^ (b + 1)) with hY
+  have hp13 : Nat.Prime 13 := by norm_num
+  have hXY : X * Y = 7 * 3 ^ (a + 2) * 13 ^ b := by rw [h]; ring
+  have h3X : ¬ 3 ∣ X := not_dvd_sigma_prime_pow Nat.prime_three _
+  have h13Y : ¬ 13 ∣ Y := not_dvd_sigma_prime_pow hp13 _
+  -- `3^(a+2) ∣ Y`
+  have hdY : 3 ^ (a + 2) ∣ Y := by
+    have hc : Nat.Coprime (3 ^ (a + 2)) X :=
+      Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3X)
+    exact hc.dvd_of_dvd_mul_left ⟨7 * 13 ^ b, by rw [hXY]; ring⟩
+  -- `13^b ∣ X`
+  have hdX : 13 ^ b ∣ X := by
+    have hc : Nat.Coprime (13 ^ b) Y :=
+      Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp13).2 h13Y)
+    exact hc.dvd_of_dvd_mul_right ⟨7 * 3 ^ (a + 2), by rw [hXY]; ring⟩
+  -- lifting the exponent: `v₃(Y) = v₃(b + 2)`
+  have hY0 : Y ≠ 0 := by
+    intro h0
+    rw [h0] at hdY
+    exact h13Y (h0 ▸ dvd_zero 13)
+  have hYeq : 12 * Y = 13 ^ (b + 2) - 1 ^ (b + 2) := by
+    have e := sigma_prime_pow_mul hp13 (b + 1)
+    rw [one_pow]
+    have h1 : 1 ≤ 13 ^ (b + 2) := Nat.one_le_pow _ _ (by norm_num)
+    zify [h1]
+    push_cast at e ⊢
+    linarith
+  have hlte := padicValNat.pow_sub_pow (p := 3) (x := 13) (y := 1) (by decide) (by norm_num)
+    (by norm_num) (by norm_num) (n := b + 2) (by omega)
+  rw [← hYeq, padicValNat.mul (by norm_num) hY0] at hlte
+  have h12 : padicValNat 3 12 = 1 := by
+    rw [show (12 : ℕ) = 3 ^ 1 * 4 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
+      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [show (13 : ℕ) - 1 = 12 from rfl, h12] at hlte
+  have hvY : padicValNat 3 Y = padicValNat 3 (b + 2) := by omega
+  have hle : a + 2 ≤ padicValNat 3 (b + 2) := by
+    rw [← hvY]
+    exact (padicValNat_dvd_iff_le hY0).1 hdY
+  have hdb : 3 ^ (a + 2) ∣ b + 2 := (padicValNat_dvd_iff_le (by omega)).2 hle
+  have h3b : 3 ^ (a + 2) ≤ b + 2 := Nat.le_of_dvd (by omega) hdb
+  -- size: `2 X < 3^(a+2)` and `13^b ≤ X`
+  have hXlt : (3 - 1) * X < 3 ^ (a + 1 + 1) := sigma_prime_pow_lt Nat.prime_three (a + 1)
+  have hX0 : X ≠ 0 := by
+    intro h0
+    rw [h0] at hXY
+    simp at hXY
+  have h13X : 13 ^ b ≤ X := Nat.le_of_dvd (Nat.pos_of_ne_zero hX0) hdX
+  have := succ_le_thirteen_pow b
+  have e9 : 3 ^ (a + 1 + 1) = 3 ^ (a + 2) := rfl
+  omega
+
+/-- **Iannucci, Theorem 4.** A solution `n > 2` of `σ(n) = n + φ(n)` has at least three distinct
+prime factors (`ω(m) > 2` for `n = m²`). -/
+theorem three_le_card_primeFactors {n : ℕ} (hn : 2 < n) (h : σ 1 n = n + Nat.totient n) :
+    3 ≤ n.primeFactors.card := by
+  obtain ⟨hodd, hsq⟩ := odd_isSquare_of_sigma_eq hn h
+  obtain ⟨hb1, hb2⟩ := solution_bounds (by omega) h
+  have hn0 : n ≠ 0 := by omega
+  by_contra hlt
+  push Not at hlt
+  interval_cases hc : n.primeFactors.card
+  · rw [Finset.card_eq_zero, Nat.primeFactors_eq_empty] at hc
+    omega
+  · -- `n = p^k`: `φ(n)/n = (p - 1)/p ≥ 2/3`.
+    obtain ⟨p, k, hp, hk, rfl⟩ :=
+      (isPrimePow_nat_iff _).1 (isPrimePow_iff_card_primeFactors_eq_one.2 hc)
+    have hp2 : p ≠ 2 := by
+      rintro rfl
+      exact Nat.not_even_iff_odd.2 hodd ((Nat.even_pow' hk.ne').2 even_two)
+    have hp3 : 3 ≤ p := by have := hp.two_le; omega
+    rw [Nat.totient_prime_pow hp hk] at hb1
+    obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+    rw [Nat.add_sub_cancel, pow_succ] at hb1
+    have e1 : 1618 * (p ^ j * (p - 1)) = p ^ j * (1618 * (p - 1)) := by ring
+    have e2 : 1000 * (p ^ j * p) = p ^ j * (1000 * p) := by ring
+    rw [e1, e2] at hb1
+    have := Nat.lt_of_mul_lt_mul_left hb1
+    omega
+  · -- `n = p^i q^j`
+    obtain ⟨p, q, i, j, hp, hq, hpq, hi, hj, rfl⟩ := eq_pow_mul_pow_of_card_two hn0 hc
+    obtain ⟨hie, hje⟩ := even_exponents_of_isSquare hp hq hpq.ne hsq
+    have hcop : Nat.Coprime (p ^ i) (q ^ j) :=
+      Nat.Coprime.pow i j ((Nat.coprime_primes hp hq).2 hpq.ne)
+    rw [Nat.totient_mul hcop, Nat.totient_prime_pow hp hi, Nat.totient_prime_pow hq hj] at hb1 h
+    rw [isMultiplicative_sigma.map_mul_of_coprime hcop] at h hb2
+    have hp2 : p ≠ 2 := by
+      rintro rfl
+      exact Nat.not_even_iff_odd.2 hodd
+        (Nat.even_mul.2 (Or.inl ((Nat.even_pow' hi.ne').2 even_two)))
+    have hp3 : 3 ≤ p := by have := hp.two_le; omega
+    have hq2 : q ≠ 2 := by omega
+    obtain ⟨a, rfl⟩ : ∃ a, i = a + 1 := ⟨i - 1, by omega⟩
+    obtain ⟨b, rfl⟩ : ∃ b, j = b + 1 := ⟨j - 1, by omega⟩
+    simp only [Nat.add_sub_cancel] at hb1 h
+    -- `1618 (p - 1)(q - 1) < 1000 p q`
+    have hred : 1618 * ((p - 1) * (q - 1)) < 1000 * (p * q) := by
+      have e1 : 1618 * (p ^ a * (p - 1) * (q ^ b * (q - 1))) =
+          (p ^ a * q ^ b) * (1618 * ((p - 1) * (q - 1))) := by ring
+      have e2 : 1000 * (p ^ (a + 1) * q ^ (b + 1)) = (p ^ a * q ^ b) * (1000 * (p * q)) := by
+        ring
+      rw [e1, e2] at hb1
+      exact Nat.lt_of_mul_lt_mul_left hb1
+    -- `p = 3`
+    have hp3' : p = 3 := by
+      by_contra hne
+      have hp5 : 5 ≤ p := by
+        have : p ≠ 4 := by rintro rfl; exact absurd hp (by norm_num)
+        omega
+      have hq7 : 7 ≤ q := by
+        have : q ≠ 6 := by rintro rfl; exact absurd hq (by norm_num)
+        omega
+      have hp1 : 1 ≤ p := by omega
+      have hq1 : 1 ≤ q := by omega
+      zify [hp1, hq1] at hred
+      nlinarith [mul_nonneg (show (0 : ℤ) ≤ p - 5 by omega) (show (0 : ℤ) ≤ q - 7 by omega)]
+    subst hp3'
+    have hq13 : q ≤ 13 := by omega
+    have ha2 : 2 ≤ a + 1 := by rcases hie with ⟨r, hr⟩; omega
+    have hb2' : 2 ≤ b + 1 := by rcases hje with ⟨r, hr⟩; omega
+    interval_cases q <;> try (norm_num at hq; done)
+    · -- `q = 5`
+      have l1 := sigma_prime_pow_ge Nat.prime_three ha2
+      have l2 := sigma_prime_pow_ge (by norm_num : Nat.Prime 5) hb2'
+      have := Nat.mul_le_mul l1 l2
+      nlinarith
+    · -- `q = 7`
+      have l1 := sigma_prime_pow_ge Nat.prime_three ha2
+      have l2 := sigma_prime_pow_ge (by norm_num : Nat.Prime 7) hb2'
+      have := Nat.mul_le_mul l1 l2
+      nlinarith
+    · exact not_solution_three_eleven hie hje h
+    · exact not_solution_three_thirteen h
 
 end Iannucci
