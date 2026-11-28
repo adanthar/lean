@@ -18,7 +18,9 @@ the user opens them from the compare page).
 | R1.H3.R1.H3.R1 | split H3.3 by whether some p ∣ n has p² ∤ ∑_{i<p} i^(n-3) | reduction written | `oma/oeis-a284760.R1.H3.R1.H3.R1` |
 | R1.H3.R1.H3.R1.H1 | some p ∣ n, p-1 ∤ n-3, p² ∤ ∑_{i<p} i^(n-3) | proved (also covers n prime, non-Wolstenholme) | `oma/oeis-a284760.R1.H3.R1.H3.R1.H1` |
 | R1.H3.R1.H3.R1.H2 | every p ∣ n has p² ∣ ∑_{i<p} i^(n-3) | OPEN core | — |
-| R1.H4 | n odd prime | OPEN; plan: split into non-Wolstenholme (provable via H3.3.1 lemma) + Wolstenholme core | — |
+| R1.H4.R1 | split H4 (n = p prime): p² ∤ ∑_{i<p} i^(p-3) vs p² ∣ it; p = 3 by decide | reduction written | `oma/oeis-a284760.R1.H4.R1` |
+| R1.H4.R1.H1 | non-Wolstenholme primes p ≥ 5 | proved | `oma/oeis-a284760.R1.H4.R1.H1` |
+| R1.H4.R1.H2 | Wolstenholme-type primes (p² ∣ ∑_{i<p} i^(p-3)) | OPEN core (⇔ p² ∣ B_{p-3}, Mestrović (2.12)) | — |
 
 Submission order (each PR = one new file, rebased on upstream main): R1 → {R1.H1, R1.H2, R1.H3.R1}
 → {R1.H3.R1.H1, R1.H3.R1.H2, R1.H3.R1.H3.R1} → R1.H3.R1.H3.R1.H1. Branches currently stack on each
@@ -34,7 +36,7 @@ other; rebase each onto upstream main after its parent merges so that it adds ex
 
 ## Plan for the night (in order)
 
-1. H4 split (reduction of step `oeis-a284760.R1.H4`, file `reductions/oeis-a284760.R1.H4.R1.lean`):
+1. DONE (03:30 UTC) — H4 split (reduction of step `oeis-a284760.R1.H4`, file `reductions/oeis-a284760.R1.H4.R1.lean`):
    H1: p prime ≥ 5, p² ∤ ∑_{i<p} i^(p-3) (non-Wolstenholme) — proof = H3.3.1 lemma with n = p;
    H2: p prime ≥ 5, p² ∣ ∑_{i<p} i^(p-3) (Wolstenholme core, open). p = 3 by decide.
 2. Literature skim on Wolstenholme primes / p² ∣ B_{p-3} and on irregular pairs of order 2,
