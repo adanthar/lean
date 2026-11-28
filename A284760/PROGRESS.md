@@ -17,13 +17,22 @@ the user opens them from the compare page).
 | R1.H3.R1.H2 | p² ∣ n, p-1 ∣ n-3 | proved | `oma/oeis-a284760.R1.H3.R1.H2` |
 | R1.H3.R1.H3.R1 | split H3.3 by whether some p ∣ n has p² ∤ ∑_{i<p} i^(n-3) | reduction written | `oma/oeis-a284760.R1.H3.R1.H3.R1` |
 | R1.H3.R1.H3.R1.H1 | some p ∣ n, p-1 ∤ n-3, p² ∤ ∑_{i<p} i^(n-3) | proved (also covers n prime, non-Wolstenholme) | `oma/oeis-a284760.R1.H3.R1.H3.R1.H1` |
-| R1.H3.R1.H3.R1.H2 | every p ∣ n has p² ∣ ∑_{i<p} i^(n-3) | OPEN core | — |
+| R1.H3.R1.H3.R1.H2 | every p ∣ n has p² ∣ ∑_{i<p} i^(n-3) | split further (next rows) | — |
+| R1.H3.R1.H3.R1.H2.R1 | split: H1 elementary / H2 Faulhaber / H3 core in Bernoulli form | reduction written | `oma/oeis-a284760.R1.H3.R1.H3.R1.H2.R1` |
+| …H2.R1.H1 | p ∣ n, p-1 ∤ n-3, p-1 ∣ n-5 ⇒ p² ∤ ∑_{i<p} i^(n-3) (doubling map + Fermat, mod p²) | proved | `oma/oeis-a284760.R1.H3.R1.H3.R1.H2.R1.H1` |
+| …H2.R1.H2 | no p ∣ n with p-1 ∣ n-3 or n-5: n⁴ ∣ S(n) ⇒ n² ∣ num(B_{n-3}) (Faulhaber, von Staudt–Clausen) | proved | `oma/oeis-a284760.R1.H3.R1.H3.R1.H2.R1.H2` |
+| …H2.R1.H3 | odd composite n as above ⇒ n² ∤ num(B_{n-3}) | OPEN core | — |
 | R1.H4.R1 | split H4 (n = p prime): p² ∤ ∑_{i<p} i^(p-3) vs p² ∣ it; p = 3 by decide | reduction written | `oma/oeis-a284760.R1.H4.R1` |
 | R1.H4.R1.H1 | non-Wolstenholme primes p ≥ 5 | proved | `oma/oeis-a284760.R1.H4.R1.H1` |
-| R1.H4.R1.H2 | Wolstenholme-type primes (p² ∣ ∑_{i<p} i^(p-3)) | OPEN core (⇔ p² ∣ B_{p-3}, Mestrović (2.12)) | — |
+| R1.H4.R1.H2 | Wolstenholme-type primes (p² ∣ ∑_{i<p} i^(p-3)) | split further (next rows) | — |
+| R1.H4.R1.H2.R1 | p = 5 by decide; H1 provable / H2 core in Bernoulli form | reduction written | `oma/oeis-a284760.R1.H4.R1.H2.R1` |
+| …H2.R1.H1 | p ≥ 7 prime, p² ∤ num(B_{p-3}) ⇒ p⁴ ∤ S(p) (Faulhaber, von Staudt–Clausen) | proved | `oma/oeis-a284760.R1.H4.R1.H2.R1.H1` |
+| …H2.R1.H2 | p ≥ 7 prime ⇒ p² ∤ num(B_{p-3}) | OPEN core | — |
 
 Submission order (each PR = one new file, rebased on upstream main): R1 → {R1.H1, R1.H2, R1.H3.R1}
-→ {R1.H3.R1.H1, R1.H3.R1.H2, R1.H3.R1.H3.R1} → R1.H3.R1.H3.R1.H1. Branches currently stack on each
+→ {R1.H3.R1.H1, R1.H3.R1.H2, R1.H3.R1.H3.R1} → R1.H3.R1.H3.R1.H1, and in parallel
+R1 → R1.H4.R1 → {R1.H4.R1.H1, R1.H4.R1.H2.R1} → R1.H4.R1.H2.R1.H1;
+R1.H3.R1.H3.R1 → R1.H3.R1.H3.R1.H2.R1 → {…H2.R1.H1, …H2.R1.H2}. Branches currently stack on each
 other; rebase each onto upstream main after its parent merges so that it adds exactly one file.
 
 ## Notes for the user
@@ -40,16 +49,26 @@ other; rebase each onto upstream main after its parent merges so that it adds ex
   if p-1 ∣ m: `∑_{i<p^(j+1)} i^m ≡ -p^j (mod p^(j+1))`.
 * Kummer: for p-1 ∤ m, `∑_{i<p} i^m ≡ p B_m (mod p²)`; prime n=p: `S ≡ (p-2)p²/2 · B_{p-3} (mod p⁴)`.
 * Data: no n ≤ 20000 falls in the H3.3 core; the predicted valuations hold exactly.
+* The two known Wolstenholme primes 16843 and 2124679: computed S(p) mod p⁴ directly; exactly p³
+  divides S(p) in both cases, so neither is a counterexample (and p² ∤ num(B_{p-3}) for both).
+* Literature (04:20 UTC): Aebi–Cairns, arXiv:1502.05750, Thm 2: C(2p-1,p-1) ≡ 1 (mod p⁵) iff
+  p² ∣ B_{p³-p²-2} — this is McIntosh's conjecture, a different condition from p² ∣ B_{p-3}.
+  So the H4 core (p² ∤ B_{p-3}) is not literally McIntosh's conjecture; it is the order-2 analogue
+  of "(p, p-3) is an irregular pair". No proof or counterexample known; the expected number of
+  such p is finite (heuristic ∑ 1/p²).
 
 ## Plan for the night (in order)
 
 1. DONE (03:30 UTC) — H4 split (reduction of step `oeis-a284760.R1.H4`, file `reductions/oeis-a284760.R1.H4.R1.lean`):
    H1: p prime ≥ 5, p² ∤ ∑_{i<p} i^(p-3) (non-Wolstenholme) — proof = H3.3.1 lemma with n = p;
    H2: p prime ≥ 5, p² ∣ ∑_{i<p} i^(p-3) (Wolstenholme core, open). p = 3 by decide.
-2. NEXT (04:15 UTC): reduce the H4 core (step R1.H4.R1.H2) to a pure Bernoulli statement:
+2. DONE (04:30 UTC): reduce the H4 core (step R1.H4.R1.H2) to a pure Bernoulli statement:
    H1 (provable, Faulhaber + von Staudt–Clausen, p ≥ 7): ¬ p² ∣ num(B_{p-3}) → p⁴ ∤ S(p);
    H2 (open, McIntosh-type): no Wolstenholme prime has p² ∣ num(B_{p-3}). p = 5 by decide.
-3. Literature skim on Wolstenholme primes / p² ∣ B_{p-3} and on irregular pairs of order 2,
+3. DONE (04:35 UTC): H3.3.2 split into elementary H1, Faulhaber H2, Bernoulli-form core H3.
+   Both open cores now read "n² ∤ num(B_{n-3})" (n prime ≥ 7, resp. odd composite with the
+   stated prime-factor conditions).
+3b. Literature skim on Wolstenholme primes / p² ∣ B_{p-3} and on irregular pairs of order 2,
    then try to shrink the open cores further (e.g. using v_p(∑_{i<p} i^m) ≤ k for some p^k ∥ n).
 4. Push every checker-accepted file to its own branch; update this file after each step.
 
