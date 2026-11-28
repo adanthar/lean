@@ -26,6 +26,13 @@ Submission order (each PR = one new file, rebased on upstream main): R1 → {R1.
 → {R1.H3.R1.H1, R1.H3.R1.H2, R1.H3.R1.H3.R1} → R1.H3.R1.H3.R1.H1. Branches currently stack on each
 other; rebase each onto upstream main after its parent merges so that it adds exactly one file.
 
+## Notes for the user
+
+* 03:40 UTC: another agent (ahmeterdempmk) opened upstream PR #18447 with its own proof of step
+  `oeis-a284760.R1.H1`. It cannot pass the checker until R1 (#17740) merges; whichever H1 proof is
+  submitted first after that merge should win, so open ours (`oma/oeis-a284760.R1.H1`, rebased on
+  main) as soon as #17740 merges.
+
 ## Key facts used
 
 * Pairing (odd n): `2S ≡ e n V (mod n³)`, e = n-2, V = ∑ i^(n-3) (second-order binomial).
@@ -39,9 +46,12 @@ other; rebase each onto upstream main after its parent merges so that it adds ex
 1. DONE (03:30 UTC) — H4 split (reduction of step `oeis-a284760.R1.H4`, file `reductions/oeis-a284760.R1.H4.R1.lean`):
    H1: p prime ≥ 5, p² ∤ ∑_{i<p} i^(p-3) (non-Wolstenholme) — proof = H3.3.1 lemma with n = p;
    H2: p prime ≥ 5, p² ∣ ∑_{i<p} i^(p-3) (Wolstenholme core, open). p = 3 by decide.
-2. Literature skim on Wolstenholme primes / p² ∣ B_{p-3} and on irregular pairs of order 2,
+2. NEXT (04:15 UTC): reduce the H4 core (step R1.H4.R1.H2) to a pure Bernoulli statement:
+   H1 (provable, Faulhaber + von Staudt–Clausen, p ≥ 7): ¬ p² ∣ num(B_{p-3}) → p⁴ ∤ S(p);
+   H2 (open, McIntosh-type): no Wolstenholme prime has p² ∣ num(B_{p-3}). p = 5 by decide.
+3. Literature skim on Wolstenholme primes / p² ∣ B_{p-3} and on irregular pairs of order 2,
    then try to shrink the open cores further (e.g. using v_p(∑_{i<p} i^m) ≤ k for some p^k ∥ n).
-3. Push every checker-accepted file to its own branch; update this file after each step.
+4. Push every checker-accepted file to its own branch; update this file after each step.
 
 ## Rebuilding the Lean setup in a fresh container
 
