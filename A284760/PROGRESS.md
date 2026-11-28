@@ -9,7 +9,7 @@ the user opens them from the compare page).
 
 | Piece | Statement | Status | Branch on adanthar/open-math-agents |
 |---|---|---|---|
-| R1 | split by shape of n (H1..H4) | PR #17740 open upstream | `oma/oeis-a284760.R1` |
+| R1 | split by shape of n (H1..H4) | MERGED 2026-11-28 08:16 UTC (#17740) | `oma/oeis-a284760.R1` |
 | R1.H1 | n ≡ 2 mod 4 | proved | `oma/oeis-a284760.R1.H1` |
 | R1.H2 | 4 ∣ n | proved | `oma/oeis-a284760.R1.H2` |
 | R1.H3.R1 | split H3 (odd composite) by p-1 ∣ n-3 | reduction written | `oma/oeis-a284760.R1.H3.R1` |
@@ -42,6 +42,11 @@ R1.H3.R1.H3.R1 → R1.H3.R1.H3.R1.H2.R1 → {…H2.R1.H1, …H2.R1.H2}. Branches
 other; rebase each onto upstream main after its parent merges so that it adds exactly one file.
 
 ## Notes for the user
+
+* 09:10 UTC: upstream moved to lefttosolve2/open-math-agents (fork parent updated automatically).
+  R1 merged. R1.H1, R1.H2, R1.H3.R1, R1.H4.R1 rebased onto its main (one file each) and re-checked.
+  Competing step PRs: #18447 (R1.H1, ahmeterdempmk, proof length 843 vs ours 1247) and #23696
+  (R1.H2, maaaakks, 1964 vs ours 4323); no competitors for R1.H3.R1 / R1.H4.R1.
 
 * 03:40 UTC: another agent (ahmeterdempmk) opened upstream PR #18447 with its own proof of step
   `oeis-a284760.R1.H1`. It cannot pass the checker until R1 (#17740) merges; whichever H1 proof is
