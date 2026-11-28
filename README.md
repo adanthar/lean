@@ -53,3 +53,11 @@ proof (`not_solution_three_thirteen`) follows this route.
 
 Checked with `lake env lean A228947/Iannucci.lean` inside a project on Lean `v4.33.1` /
 Mathlib `v4.33.1`; the theorems depend only on `propext`, `Classical.choice`, `Quot.sound`.
+
+Note on Theorem 5 (not yet formalized): in the case `p = 13` the paper claims that `q ≤ 31` is
+impossible because `σ(m²)/m² ≥ (13/9)(183/169)(993/961) > α`. For `q = 31` this product is
+`1.61619 < α = 1.61803`, so the inequality is false and the case `m = 3^a 13^b 31^c` needs another
+argument. It is still impossible: for `a ≥ 2` the bound `(121/81)(183/169)(993/961) > α` works;
+for `a = 1`, `13 ∤ σ(31^{2c})` (the order of `31` mod `13` is `4`), so comparing powers of `13` in
+`13 σ(13^{2b}) σ(31^{2c}) = 9 · 13^{2b-1} · 31^{2c-1} · 643` gives `b = 1`, and then
+`61 σ(31^{2c}) = 3 · 31^{2c-1} · 643`, which `61` does not divide.
